@@ -1,0 +1,139 @@
+1 — 核心价值主张（To-C）
+
+实时检测并在用户准备转账时提示「目标地址风险等级 & 关键证据」；避免把钱转给被盗/诈骗/混币地址。
+
+提供可下载的个人「证据包」（含 tx 列表、链路图、时间线），便于申诉/取证。
+
+无需企业接入或 KYC 即可使用（只需读取链上公共数据 + 你自己的轻量标签库）。
+
+2 — 目标功能集（按优先级：Must / Should / Nice-to-have）
+Must（MVP — 30 天可落地）
+
+地址风险查询（单地址即时评分）
+
+用户输入目标地址或扫码（钱包地址或 ENS），返回 0–100 风险分 + 三条简明理由（例如：与已知诈骗地址频繁交互 / 快速多次拆分流入 mixer / 与制裁地址链路）。
+
+转账前即时提示（browser extension 或 mobile wallet 插件/扫码校验）
+
+插件拦截转账弹窗展示风险提示（读链 + 本地规则判断，不需要任何交易所权限）。
+
+Graph Explorer（轻量版）
+
+显示与目标地址的 3-步资金流路径（可视化 svg），支持导出 PNG。
+
+证据包导出（PDF/ZIP）
+
+包含 tx list + svg 图 + 时间线 + LLM 生成的事件摘要（短版）。
+
+基本开源/自建标签库（OSINT）集成
+
+集成公开恶意地址名单（GitHub、社区贡献列表）、Etherscan 标记等。
+
+Should（MVP 后 60–90 天）
+
+批量地址扫描（用户可上传地址列表或钱包地址自动扫描）
+
+实时推送/告警（mobile push / email / in-extension toast）
+
+用户账户与 watchlist（保存关注地址、设置阈值）
+
+社区举报与信誉机制（用户可上报可疑地址，形成社区标签）
+
+订阅付费（高级功能：每日自动扫、无限导出、优先处理）
+
+Nice-to-have（产品成熟期）
+
+离线签名的“取证授权书”（把 evidence 用用户密钥签名证明由该地址持有人发起）
+
+多链扩展（Solana、BSC、ARB）
+
+与主流钱包/硬件钱包合作嵌入（白标插件或 SDK）
+
+LLM 驱动的“安全助手对话”——用户可问“这个地址安全吗？为什么？”
+
+3 — 技术实现（无企业权限的快速路径）
+
+目标：零企业权限即可实现完整演示与用户价值。
+
+数据源（全部公开可用）
+
+公链 RPC（Alchemy/Infura/QuickNode 免费额度） — 读取 tx、logs。
+
+区块浏览器 API（Etherscan） — token metadata、ERC20 解析。
+
+开源恶意地址列表（GitHub / MISP / community feeds）与公共 sanctions 列表（可公开查询）。
+
+Optional：第三方免费链上情报（一些项目提供免费 tier）。
+
+核心组件（MVP 轻量）
+
+前端：React + Extension boilerplate（Chrome/Firefox） 或 React Native for mobile.
+
+Backend (可选服务器less)：Node.js/Express 或 Python Flask — 提供 address scoring API、graph trace endpoint、case pack generator。也可做全 client-side（更隐私）将 scoring 逻辑放在前端并仅读链。
+
+Indexing：初期直接用 RPC 现场查询 + 简单 caching（Redis）以避免自建 indexer。对少量用户即可；后期用 an indexer (TheGraph 或自建) 以降低延迟。
+
+Graph viz：Cytoscape.js 或 D3.js 渲染路径图。
+
+Storage：S3 或云存储存放 case pack（或直接让用户下载，不在服务器长期保存）。
+
+Models：规则优先（黑名单匹配、快速拆分检测、bridge interaction），再加上简单统计特征（tx_count, unique_inbound_sources, avg_tx_value），轻量 ML（Isolation Forest）可后续接入。
+
+LLM：对证据包的可读摘要可调用 OpenAI /本地小模型（注意合规和成本）。
+
+离线/隐私优先实现（推荐）
+
+把敏感计算放在客户端：插件直接调用 RPC + 本地规则做评分（减少服务器权限、提升用户信任）。Server 仅用于重度计算、汇总订阅与导出可选服务。
+
+4 — 变现策略（To-C 可快速启动）
+
+Freemium：免费基础查询 + 每日/批量扫描与证据包导出限额（付费解锁）。
+
+月/年订阅（高级用户）— 自动监控、多链、历史搜索、无限导出。
+
+证据包付费（单次导出收费）— 对于要用于法律/交易所申诉的用户收取一次性费用（高客单价）。
+
+B2B2C 渠道（中期）：与钱包/交易所集成，按每月活跃用户（MAU）或每次 API 请求计费的白标授权。
+
+数据/情报 API（后期）：把你在用户端收集的匿名化 signals 汇总成情报产品出售（需注意隐私合规）。
+
+预期早期用户转化率参考（保守）：1–3% 的安装用户转化为付费订阅用户；证据包单次付费转化高于订阅（紧急诉讼需求）。
+
+5 — 快速落地路线（30/90/180 天） — 可直接执行的任务清单
+Day 0–30（快速 MVP） — 核心目标：可演示的插件 + demo website
+
+开发 Chrome extension 基础骨架：拦截转账弹窗/检测输入地址并查询评分。
+
+后端 minimal API：address scoring (规则库 + Etherscan/Alchemy calls)、graph trace (3-step).
+
+UI：单页面 demo + Graph Explorer + “导出证据包”按钮（生成 PDF）。
+
+写 3 个真实/匿名化案例并做 demo 视频（30–90 秒）。
+
+准备 1-pager、简版 pitch bullets 与演示脚本。
+
+交付物：Chrome extension （alpha）、demo.web、1-pager、demo 视频。
+
+Day 30–90（产品化 & GTM 初始）
+
+加入用户账户（email 或 wallet connect）和 watchlist。
+
+支付接入（Stripe）并实现 Freemium -> Paid conversion funnel（优惠码、首月折扣）。
+
+社区增长：上 Product Hunt、Crypto Twitter、Reddit、Discord 社区种子用户。
+
+准备投资人/合伙人资料：3 页 PPT + 背景数据 + 营收预测 + 合作需求（see 下方模板）。
+
+交付物：Beta release、stripe付款流、10–100 名早期用户、pitch deck 初稿。
+
+Day 90–180（扩展 & 商业化）
+
+增加批量扫描、推送告警、更多链支持。
+
+寻找技术合伙人/安全顾问（白帽/IR 合作）并签署合作MOU。
+
+开始找天使/Pre-seed 投资（用 PoC 数据/早期收入支持估值）。
+
+与 1-2 家钱包或安全工具谈渠道集成（白标/SDK）。
+
+交付物：付费订阅用户、合作伙伴意向、MVP -> v1 产品。

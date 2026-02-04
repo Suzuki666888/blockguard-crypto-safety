@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlockGuard - Crypto Risk Shield</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🛡️ BlockGuard</h1>
+      <p class="subtitle">加密货币风险防护</p>
+    </div>
+
+    <div class="search-section">
+      <input 
+        type="text" 
+        id="addressInput" 
+        class="address-input" 
+        placeholder="输入地址或ENS域名 (如 vitalik.eth)"
+      />
+      <button id="checkButton" class="check-button">检查风险</button>
+    </div>
+
+    <div id="loadingSection" class="loading-section hidden">
+      <div class="spinner"></div>
+      <p>正在分析地址风险...</p>
+    </div>
+
+    <div id="resultSection" class="result-section hidden">
+      <div class="risk-score-container">
+        <div class="risk-score" id="riskScore">--</div>
+        <div class="risk-level" id="riskLevel">分析中</div>
+      </div>
+
+      <div class="risk-reasons">
+        <h3>风险原因：</h3>
+        <ul id="riskReasons"></ul>
+      </div>
+
+      <div class="risk-recommendation">
+        <h3>建议：</h3>
+        <p id="recommendation"></p>
+      </div>
+
+      <div class="action-buttons">
+        <button id="viewDetailsButton" class="btn-secondary">查看详情</button>
+        <button id="addWatchlistButton" class="btn-primary">添加到监控</button>
+      </div>
+    </div>
+
+    <div id="errorSection" class="error-section hidden">
+      <p id="errorMessage"></p>
+    </div>
+
+    <div class="footer">
+      <p class="footer-text">已保护 <span id="protectedCount">0</span> 次转账</p>
+      <a href="#" id="dashboardLink">打开仪表板</a>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

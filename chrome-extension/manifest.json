@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "BlockGuard - Crypto Risk Shield",
+  "version": "1.0.0",
+  "description": "实时检测加密货币转账风险，保护您的数字资产安全",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://localhost:5000/*",
+    "http://localhost:5001/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.metamask.io/*",
+        "https://app.uniswap.org/*",
+        "https://opensea.io/*",
+        "https://etherscan.io/*",
+        "*://*/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "BlockGuard - Check Address Risk"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["injected.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
